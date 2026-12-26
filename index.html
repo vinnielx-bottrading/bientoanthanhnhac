@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Công thức hòa tấu</title>
+<meta name="description" content="Mười hai công thức toán hòa thành một bản nhạc. Bấm phát, đổi nhạc cụ, bật tắt từng công thức để nghe từng cái góp gì.">
+<meta property="og:title" content="Công thức hòa tấu">
+<meta property="og:description" content="Mười hai công thức toán hòa thành một bản nhạc. Bấm phát, đổi nhạc cụ, bật tắt từng công thức để nghe từng cái góp gì.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#2a0b14">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0b14;--deep:#1c060d;--line:#5a2433;--ink:#fbeee6;--soft:#d9b3ae;--acc:#f3c969}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.w{max-width:1100px;margin:auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-block:28px 16px}
+h1{font-size:clamp(34px,6vw,50px)}
+header p{margin:8px 0 18px;color:var(--soft);max-width:60ch}
+#presets{display:flex;flex-wrap:wrap;gap:8px}
+#presets [aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink);font-weight:700}
+#score{background:var(--deep);border-block:1px solid var(--line)}
+.lane{display:grid;grid-template-columns:270px 1fr;gap:4px 20px;align-items:center;padding-block:10px;border-bottom:1px solid var(--line)}
+.lane:last-child{border:0}
+.ctl{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+.ctl select{height:44px;font-size:17px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:0 8px;width:100%}
+.ctl button{padding:0 11px;font-size:15px}
+.ctl button[aria-pressed=true]{background:var(--c);color:#1c060d;border-color:var(--c);font-weight:700}
+.f{grid-column:1/-1;color:var(--c);font:500 16px/1.3 Alegreya,serif}
+.f sup{font-size:.72em}
+.lane canvas{width:100%;height:78px;display:block}
+#lanes h2{font-size:24px;padding:22px 0 6px}.ctl b{height:44px;display:flex;align-items:center;border-left:6px solid var(--c);padding-left:10px;grid-column:1/3}.f span{color:var(--soft);font-family:"Alegreya Sans",system-ui,sans-serif;white-space:nowrap}
+.off canvas,.off .f{opacity:.35}
+@media(max-width:700px){.lane{grid-template-columns:1fr}.lane canvas{height:60px}}
+</style>
+<header class="w"><h1>Công thức hòa tấu</h1>
+<p>Mỗi đồ thị điều khiển một thứ trong bản nhạc. Bấm phát, rồi so 6 công thức gốc với đủ 12 để nghe từng cái góp gì.</p>
+<div id="presets" role="group" aria-label="Bản phối"></div></header>
+<main id="score"><div class="w" id="lanes"></div></main>
+<style>
+#bar{position:sticky;bottom:0;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 -1px 0 var(--line);z-index:2}
+#bar .w{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding-block:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#play{width:64px;height:64px;border-radius:50%;background:var(--acc);border:0;padding:0;display:grid;place-items:center}
+#play svg{width:28px;fill:#1c060d}
+#secs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#secs button{padding:0 2px;font-size:14px;line-height:1.1;position:relative;overflow:hidden;color:var(--soft)}
+#secs button[aria-current=true]{color:var(--ink);border-color:var(--acc)}
+#secs i{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0}
+.set{display:flex;flex-wrap:wrap;gap:12px 32px;padding-block:20px;align-items:center}
+.set label{display:flex;gap:10px;align-items:center;min-height:44px}
+.set input{accent-color:var(--acc)}#tempo{width:170px;height:44px}#pad{width:22px;height:22px}
+#cmp{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px}#cmp button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:700}
+#msg{color:var(--acc);margin:0;grid-column:1/-1}#msg:empty{display:none}
+</style>
+<div id="bar"><div class="w"><button id="play" aria-label="Phát"></button><div id="secs" role="group" aria-label="Các đoạn của bài"></div><div id="cmp" role="group" aria-label="So sánh"><button id="c6">6 công thức gốc</button><button id="c12">Đủ 12 công thức</button></div><p id="msg" role="status"></p></div></div>
+<div class="w"><div class="set"><label for="tempo">Tempo <input type="range" id="tempo" min="60" max="170"><b id="bpm"></b></label>
+<label for="pad"><input type="checkbox" id="pad"> Lớp đệm hòa âm (không có trong công thức)</label></div></div>
+<style>
+#how{padding-block:28px 56px;display:grid;grid-template-columns:1fr 1fr;gap:28px 48px}
+#how h2{font-size:28px;margin-bottom:8px}#how p{margin:0;max-width:62ch}
+#how .n{grid-column:1/-1;color:var(--soft)}
+@media(max-width:700px){#how{grid-template-columns:1fr}}
+</style>
+<section class="w" id="how">
+<div><h2>Công thức quyết định</h2><p>Với x tính bằng phách, mỗi y điều khiển đúng một thứ: đỏ là cao độ của kick, cam là âm lượng bass, vàng nhân với noise, xanh lá quét bộ lọc, xanh dương và tím là nốt nhạc. Với trống không chỉnh được cao độ như timpani hay trống cái, đỉnh đường đỏ là lúc đánh.</p></div>
+<div><h2>Người phối quyết định</h2><p>Nhạc cụ, âm giai, tempo, thứ tự vào ra của các bè. Khi tắt công thức hòa âm, bản Hardstyle đứng yên ở Fa thứ, còn các bản khác dùng vòng hòa âm soạn sẵn. Tiếng dồn chỉ vào ở đoạn Dồn.</p></div>
+<p class="n">Tiếng nhạc cụ được tổng hợp ngay trong trình duyệt, không phải bản thu nhạc cụ thật. Trên iPhone, nếu không nghe thấy gì, hãy tắt chế độ im lặng.</p>
+</section>
+<script>
+//CORE
+const SR=32000,mod=(a,b)=>((a%b)+b)%b,E=1e-9,PI=Math.PI;
+const F={
+ red:x=>4*Math.exp(-7*mod(x,1)),
+ orange:x=>-3*Math.sin(PI*x)**2,
+ yellow:x=>3*Math.exp(-8*mod(x+.5,1))*Math.cos(20*PI*x),
+ green:x=>{const v=mod(x,8);return 3*Math.sin(v*v/2)},
+ blue:x=>mod(3*Math.floor(4*x+E),8)-4,
+ purple:x=>{const n=Math.floor(2*x+E)/2;return Math.floor(3*Math.sin(PI*n/4)+2*Math.cos(3*PI*n/2)+E)},
+ harm:x=>mod(5*mod(Math.floor(x/4+E),4),8),
+ duck:x=>1-Math.exp(-5*mod(x,1)),
+ clap:x=>3*Math.exp(-10*mod(x+1,2)),
+ perc:x=>mod(3*Math.floor(4*x+E),8)<3?1:0,
+ rise:x=>4*(mod(x,16)/16)**3,
+ drive:x=>1+3*Math.sin(PI*x/16)**2
+};
+const rnd=()=>Math.random()*2-1;
+function norm(o){let m=0;for(const v of o)m=Math.max(m,Math.abs(v));if(m)for(let i=0;i<o.length;i++)o[i]/=m;
+ const t=Math.min(400,o.length);for(let i=0;i<t;i++)o[o.length-1-i]*=i/t;return o}
+// dây gảy (Karplus-Strong)
+function ks(f,{len=2.2,s=.4,damp=.997,lp=.5,pick=.2,att=0}={}){
+ const D=SR/f,L=Math.floor(D-s-.2),fr=D-s-L,c=(1-fr)/(1+fr),b=new Float32Array(L),N=len*SR|0,o=new Float32Array(N);
+ let z=0;for(let i=0;i<L;i++){z+=(rnd()-z)*(1-lp);b[i]=z}
+ const e=b.slice(),p=Math.max(1,L*pick|0);let mean=0;for(let i=0;i<L;i++){b[i]=e[i]-e[mod(i-p,L)];mean+=b[i]}
+ for(let i=0;i<L;i++)b[i]-=mean/L;
+ let x1=0,a1=0,y1=0,j=0;for(let i=0;i<N;i++){const x=b[j];o[i]=x*(att?Math.min(1,i/(att*SR)):1);
+  const l=damp*((1-s)*x+s*x1);x1=x;const y=c*l+a1-c*y1;a1=l;y1=y;b[j]=y;if(++j===L)j=0}
+ return norm(o)}
+// gõ: tổng các họa âm tắt dần
+function hit(f,{p,len=2,att=.002,nz=0,nd=.02}){const N=len*SR|0,o=new Float32Array(N);
+ for(const[r,a,d]of p){const w=2*PI*f*r/SR;if(w>2.8)continue;const g=Math.exp(-1/(d*SR)),k=2*Math.cos(w)*g,g2=g*g;let y1=0,y0=a*Math.sin(w)*g;
+  for(let i=1;i<N;i++){o[i]+=y0;const y=k*y0-g2*y1;y1=y0;y0=y}}
+ for(let i=0;i<N;i++){if(nz)o[i]+=nz*rnd()*Math.exp(-i/(nd*SR));if(i<att*SR)o[i]*=i/(att*SR)}
+ return norm(o)}
+// kéo và thổi: bảng sóng có formant, rung, hơi
+function sus(f,{h,k=28,ens=1,det=6,att=.05,vib=0,vr=5.4,br=0,dec=0,bend=0,bt=.1,len=3.4,dr=0}){
+ const T=1024,t=new Float32Array(T+1),K=Math.min(k,13000/f|0)||1;
+ for(let q=1;q<=K;q++){const a=h(q,q*f);if(a)for(let i=0;i<=T;i++)t[i]+=a*Math.sin(2*PI*q*i/T)}
+ const N=len*SR|0,o=new Float32Array(N);
+ for(let v=0;v<ens;v++){let ph=Math.random()*T*(ens>1);const d=ens>1?(v/(ens-1)*2-1)*det:0,r=vr*(1+.07*v),sh=v*1.7;
+  for(let i=0;i<N;i++){const s=i/SR,m=(d+vib*Math.min(1,Math.max(0,(s-.18)/.35))*Math.sin(2*PI*r*s+sh)+bend*100*Math.exp(-s/bt))/1200;
+   ph+=f*T/SR*(1+m*.6931+m*m*.24);if(ph>=T)ph-=T;const j=ph|0;o[i]+=t[j]+(t[j+1]-t[j])*(ph-j)}}
+ norm(o);let z=0,y=0;const c=Math.min(.9,2*PI*f*1.5/SR);
+ for(let i=0;i<N;i++){const s=i/SR;if(br){z+=(rnd()-z)*c;y+=(z-y)*.02;o[i]+=br*(z-y)*(1+3*Math.exp(-s/.04))}
+  o[i]*=Math.min(1,s/att)*(dec?Math.exp(-s/dec):1);if(dr)o[i]=Math.tanh(o[i]*dr)}
+ return norm(o)}
+const fm=(...a)=>x=>a.reduce((s,[c,w,g])=>s+g*Math.exp(-(((x-c)/w)**2)),.12);
+const vio=fm([500,250,1],[1100,500,.7],[2900,900,.55]),cel=fm([250,180,1],[600,300,.6],[1500,600,.35]),aah=fm([700,160,1],[1150,180,.6],[2800,350,.25]),nhf=fm([900,350,1],[1700,500,.8],[3200,700,.4]),hrn=fm([350,250,1],[800,350,.4]);
+const pno=(d,b)=>{const p=[];for(let q=1;q<15;q++)for(const e of[-.0004,.0005])p.push([q*Math.sqrt(1+.0004*q*q)*(1+e),Math.abs(Math.sin(PI*q*.13))/q**b,d/(1+.4*q)]);return p};
+function drum(fn,len){const N=len*SR|0,o=new Float32Array(N);let ph=0,hp=0,l=0,lp=0;for(let i=0;i<N;i++){const s=i/SR,n=rnd();hp=.75*(hp+n-l);l=n;lp+=(n-lp)*.12;const[fr,v]=fn(s,ph,hp,lp);ph+=2*PI*fr/SR;o[i]=v}return norm(o)}
+const ex=(s,d)=>Math.exp(-s/d);
+// g: độ to, fix: không theo cao độ, sus: nốt giữ dài, o: dịch quãng tám
+const I={
+ kick:{n:'Trống kick',fix:1,g:.8,r:.05,t:1,f:(f,B)=>drum((s,p,h)=>[46*2**(F.red(Math.min(.99,s*B/60))*.5),Math.sin(p)*ex(s,.17)+h*.1*ex(s,.006)],.6)},
+ hkick:{n:'Kick hardstyle',fix:1,g:.8,r:.03,t:1,f:(f,B)=>{const l=59/B;return drum((s,p,h)=>[43.65*2**F.red(Math.min(.99,s*B/60)),(Math.tanh(Math.sin(p)*5+.7)-.35*ex(s,.3)+h*.25*ex(s,.008))*(1-.45*s/l)*Math.min(1,(l-s)/.05)],l)}},
+ timp:{n:'Timpani',g:.8,r:.4,f:f=>hit(f,{p:[[1,1,.6],[1.5,.6,.5],[1.99,.4,.35],[2.44,.2,.25],[.6,.3,.12]],len:1.6,nz:.12,nd:.012})},
+ cai:{n:'Trống cái',fix:1,g:.9,r:.35,f:()=>drum((s,p,h,l)=>[72+50*ex(s,.04),Math.sin(p)*ex(s,.28)+.35*Math.sin(p*1.6)*ex(s,.12)+l*1.2*ex(s,.03)],1.1)},
+ cajon:{n:'Cajón',fix:1,g:.8,r:.15,f:()=>drum((s,p,h,l)=>[85+45*ex(s,.02),Math.sin(p)*ex(s,.09)+l*1.5*ex(s,.035)],.5)},
+ pizz:{n:'Contrabass gảy',g:0.75,r:.15,f:f=>ks(f,{len:1.4,s:.5,damp:.99,lp:.86,pick:.3})},
+ cello:{n:'Cello',g:.55,sus:1,r:.3,o:12,f:f=>sus(f,{h:(q,x)=>cel(x)/q**.7,vib:14,att:.05,br:.05})},
+ tuba:{n:'Tuba',g:.6,sus:1,r:.25,f:f=>sus(f,{h:(q,x)=>hrn(x)/q**.6,k:14,att:.05,br:.04})},
+ sbass:{n:'Bass synth',g:.62,sus:1,r:.03,f:f=>sus(f,{h:(q,x)=>1/q/(1+(x/900)**2),ens:2,det:7,att:.01,dr:3})},
+ day:{n:'Đàn đáy',g:.8,r:.2,o:12,f:f=>ks(f,{len:1.6,s:.45,damp:.992,lp:.7,pick:.12})},
+ hat:{n:'Hi-hat',fix:1,g:0.34,r:.06,f:()=>drum((s,p,h)=>[0,h*ex(s,.035)],.2)},
+ shaker:{n:'Shaker',fix:1,g:0.32,r:.1,f:()=>drum((s,p,h)=>[0,h*Math.min(1,s/.02)*ex(s,.04)],.25)},
+ phach:{n:'Phách tre',fix:1,g:0.42,r:.25,f:()=>hit(1450,{p:[[1,1,.022],[1.62,.6,.014],[2.7,.3,.008]],len:.2,nz:.2,nd:.003})},
+ tamb:{n:'Tambourine',fix:1,g:0.32,r:.2,f:()=>hit(5200,{p:[[1,.5,.07],[1.23,.5,.09],[1.51,.4,.08],[1.74,.4,.06]],len:.4,nz:1,nd:.03})},
+ tri:{n:'Triangle',fix:1,g:.14,r:.4,f:()=>hit(2100,{p:[[1,.6,.5],[2.41,1,.6],[3.7,.6,.4]],len:1.4})},
+ snare:{n:'Trống snare',fix:1,g:.4,r:.2,f:()=>drum((s,p,h)=>[190,Math.sin(p)*.5*ex(s,.05)+h*.8*ex(s,.07)],.35)},
+ trem:{n:'Dàn dây vê',w:1,g:.42,sus:1,r:.4,f:f=>sus(f,{h:(q,x)=>vio(x)/q**.5,ens:4,det:10,att:.02,len:1.2})},
+ chau:{n:'Trống chầu',fix:1,g:.55,r:.3,f:()=>drum((s,p,h,l)=>[150+60*ex(s,.02),Math.sin(p)*ex(s,.12)+l*ex(s,.02)],.5)},
+ scr:{n:'Screech saw',g:.4,sus:1,w:1,r:.2,f:f=>sus(f,{h:q=>1/q**.6,k:60,ens:3,det:12,att:.004,dr:2.5})},
+ nhi:{n:'Đàn nhị',g:.42,sus:1,r:.35,f:f=>sus(f,{h:(q,x)=>nhf(x)/q**.4,vib:20,att:.05,br:.05})},
+ clapp:{n:'Clap',fix:1,g:.55,r:.3,f:()=>{let b=0;return drum((s,p,h)=>{b+=(h-b)*.55;return[0,b*(s<.03?ex(s%.01,.004):ex(s-.03,.07))]},.4)}},
+ conga:{n:'Conga',fix:1,g:.4,r:.2,f:()=>drum((s,p,h)=>[330+90*ex(s,.015),Math.sin(p)*ex(s,.07)+h*.15*ex(s,.005)],.35)},
+ zap:{n:'Tom điện tử',fix:1,g:.42,r:.15,f:()=>drum((s,p,h)=>[260*2**(1.6*ex(s,.03)),Math.tanh(Math.sin(p)*3)*ex(s,.06)],.3)},
+ harp:{n:'Đàn hạc',g:.6,r:.35,f:f=>ks(f,{len:2.4,s:.35,damp:.997,lp:.75,pick:.45})},
+ tranh:{n:'Đàn tranh',g:0.85,r:.3,f:f=>ks(f,{len:2,s:.16,damp:.996,lp:.25,pick:.09})},
+ guitar:{n:'Guitar mộc',g:0.8,r:.2,f:f=>ks(f,{len:2.2,s:.3,damp:.996,lp:.55,pick:.2})},
+ piano:{n:'Piano',g:.6,r:.25,f:f=>hit(f,{p:pno(1.3,.9),len:2.4,nz:.02,nd:.01})},
+ marim:{n:'Marimba',g:.6,r:.25,f:f=>hit(f,{p:[[1,1,.3],[3.93,.3,.08],[9.2,.1,.03]],len:1.2,nz:.04,nd:.004})},
+ rung:{n:"Đàn t'rưng",g:.6,r:.3,f:f=>hit(f,{p:[[1,1,.15],[2.76,.4,.05],[5.1,.2,.02]],len:.7,nz:.15,nd:.006})},
+ glock:{n:'Glockenspiel',g:.3,r:.4,o:12,f:f=>hit(f,{p:[[1,1,.9],[2.76,.4,.4],[5.4,.2,.15]],len:2})},
+ splk:{n:'Synth pluck',w:1,g:0.6,r:.25,f:f=>sus(f,{h:q=>1/q,ens:3,det:10,att:.003,dec:.13,len:.8})},
+ violin:{n:'Dàn violin',w:1,g:.55,sus:1,r:.4,f:f=>sus(f,{h:(q,x)=>vio(x)/q**.6,ens:4,det:8,vib:16,att:.06})},
+ sao:{n:'Sáo trúc',g:0.32,sus:1,r:.4,f:f=>sus(f,{h:q=>[0,1,.32,.14,.05,.02][q]||0,k:5,vib:22,vr:5,br:.22,bend:-.7,bt:.04,att:.035})},
+ bau:{n:'Đàn bầu',g:0.4,sus:1,r:.4,f:f=>sus(f,{h:q=>[0,1,.35,.12,.05][q]||0,k:4,vib:38,vr:5.6,bend:-2,bt:.06,att:.004,dec:1.4})},
+ horn:{n:'Kèn horn',g:0.42,sus:1,r:.4,f:f=>sus(f,{h:(q,x)=>hrn(x)/q**.4,k:16,ens:2,det:4,vib:5,att:.06})},
+ choir:{n:'Hợp xướng',w:1,g:.5,sus:1,r:.5,f:f=>sus(f,{h:(q,x)=>aah(x)/q**.4,ens:5,det:12,vib:18,att:.09,br:.05})},
+ clar:{n:'Clarinet',g:0.3,sus:1,r:.3,f:f=>sus(f,{h:(q,x)=>(q%2?1:.1)/q/(1+(x/2600)**2),vib:8,br:.04,att:.04})},
+ vibes:{n:'Vibraphone',g:0.36,r:.35,f:f=>hit(f,{p:[[1,1,1.1],[1.003,.5,1.1],[4,.25,.3],[10,.05,.05]],len:2.6})},
+ lead:{n:'Synth lead',w:1,g:0.5,sus:1,r:.25,f:f=>sus(f,{h:q=>1/q**.9,ens:5,det:16,att:.006})},
+ pstr:{n:'Dây nền',w:1,g:.3,sus:1,r:.5,f:f=>sus(f,{h:(q,x)=>cel(x)/q,ens:4,det:9,vib:6,att:.35,k:14})},
+ psyn:{n:'Synth nền',w:1,g:.3,sus:1,r:.4,f:f=>sus(f,{h:(q,x)=>1/q/(1+(x/900)**2),ens:4,det:12,att:.15,k:16})}
+};
+const L=[
+ {id:'red',c:'#ff6f5e',y:'cao độ kick',m:'y = 4e<sup>−7 mod(x, 1)</sup>',u:['hkick','kick','timp','cai','cajon','chau'],pan:0,lg:.8,r:[-1.2,4.4]},
+ {id:'orange',c:'#ff9f43',y:'âm lượng bass',m:'y = −3 sin²(πx)',u:['sbass','pizz','cello','tuba','day'],pan:0,lg:.75,r:[-3.5,.6]},
+ {id:'yellow',c:'#ffe14d',y:'nhân với noise',m:'y = 3e<sup>−8 mod(x + ½, 1)</sup> cos(20πx)',u:['hat','tri','tamb','phach','shaker'],pan:.35,lg:.8,r:[-3.3,3.3]},
+ {id:'green',c:'#5fe08c',y:'bộ lọc',m:'y = 3 sin(x²/2)',u:['scr','trem','nhi','cello','choir','horn','clar'],pan:-.2,lg:.6,r:[-3.4,3.4]},
+ {id:'blue',c:'#5cc4ff',y:'nốt',m:'y = mod(3⌊4x⌋, 8) − 4',u:['splk','harp','tranh','guitar','piano','marim','rung','glock','vibes'],pan:-.25,lg:.55,r:[-4.6,3.6]},
+ {id:'purple',c:'#dc8cff',y:'nốt',m:'y = ⌊3 sin(πn/4) + 2 cos(3πn/2)⌋, n = ⌊2x⌋/2',u:['lead','violin','sao','bau','horn','choir','clar','piano','vibes'],pan:.08,lg:.8,r:[-5.6,4.6]},
+ {id:'harm',x:1,k:1,n:'Hòa âm',c:'#ffc2d4',y:'bậc hợp âm',m:'y = mod(5·mod(⌊x/4⌋, 4), 8)',r:[-.8,8]},
+ {id:'duck',x:1,k:1,n:'Nhường kick',c:'#ff8f8f',y:'âm lượng arp, lead, screech',m:'y = 1 − e<sup>−5 mod(x, 1)</sup>',r:[-.12,1.12]},
+ {id:'clap',x:1,c:'#ffd28a',y:'độ to noise',m:'y = 3e<sup>−10 mod(x + 1, 2)</sup>',u:['clapp','snare','tamb','chau','cajon'],pan:0,lg:.8,r:[-.3,3.3]},
+ {id:'perc',x:1,c:'#7fe3d4',y:'lúc nào đánh',m:'mod(3⌊4x⌋, 8) &lt; 3',u:['zap','conga','phach','rung','cajon'],pan:-.45,lg:.7,r:[-.15,1.15]},
+ {id:'rise',x:1,s:1,n:'Tiếng dồn',c:'#b9e87a',y:'độ to và bộ lọc noise',m:'y = 4(mod(x, 16)/16)³',pan:0,r:[-.4,4.3]},
+ {id:'drive',x:1,k:1,n:'Độ méo lead',c:'#b7a6ff',y:'độ méo',m:'y = 1 + 3 sin²(πx/16)',r:[.6,4.3]}
+];
+const Am=[[9,0,4],[5,9,0],[0,4,7],[7,11,2]],pa=[0,3,5,7,10],pm=[0,2,4,7,9],mi=[0,2,3,5,7,8,10],ma=[0,2,4,5,7,9,11];
+const P=[
+ {n:'Hardstyle',hs:1,bpm:150,ch:[[5,8,0]],md:mi,sc:pa,base:77,pad:'psyn',i:['hkick','sbass','hat','scr','splk','lead','clapp','zap']},
+ {n:'Dàn nhạc',bpm:112,ch:Am,md:mi,sc:pa,base:69,pad:'pstr',i:['timp','cello','tri','trem','harp','violin','snare','conga']},
+ {n:'Dân tộc Việt',bpm:92,ch:[[2,7,9],[7,11,2],[4,9,11],[9,2,4]],md:[0,2,5,7,9],sc:[0,2,5,7,9],base:74,pad:'pstr',i:['cai','day','phach','nhi','tranh','sao','chau','rung']},
+ {n:'Mộc',bpm:102,ch:[[0,4,7],[7,11,2],[9,0,4],[5,9,0]],md:ma,sc:pm,base:72,pad:'pstr',i:['cajon','pizz','shaker','cello','guitar','piano','snare','conga']},
+ {n:'Đêm khuya',bpm:78,ch:[[5,9,0],[4,7,11],[2,5,9],[9,0,4]],md:mi,sc:pa,base:69,pad:'choir',i:['kick','pizz','hat','choir','piano','vibes','snare','conga']}
+];
+const S=[['Mở','blue purple pad',.75],['Vào nhịp','red orange yellow blue perc pad',.85],['Dồn','green blue rise pad',.8],['Cao trào','red orange yellow blue purple clap pad',1],['Bùng nổ','red orange yellow green blue purple clap perc pad oct',1],['Kết','blue purple pad',.7]].map(([n,o,v])=>({n,o:o.split(' '),v}));
+const SL=16,TOT=S.length*SL,X12=L.filter(l=>l.x).map(l=>l.id),KL=L.filter(l=>l.k).map(l=>l.id);
+const near=(pc,lo)=>lo+mod(pc-lo,12);
+function chordTones(ch,lo,n){const a=[];for(let m=lo;a.length<n;m++)if(ch.includes(m%12))a.push(m);return a}
+// hợp âm tại phách q: theo công thức, hoặc theo vòng soạn sẵn
+function chordAt(q,st){const p=P[st.p];if(!st.on.harm)return p.ch[(q>>2)%p.ch.length];
+ const d=F.harm(q),n=p.md.length;return(n===5?[0,2,3]:[0,2,4]).map(k=>(p.base+p.md[(d+k)%n])%12)}
+const active=(id,x,st)=>KL.includes(id)?st.on[id]:st.solo?st.solo===id:id==='pad'?st.pad&&S[x/SL|0].o.includes('pad'):st.on[id]&&S[x/SL|0].o.includes(id);
+// mọi nốt có thời điểm trong [a,b), x tính bằng phách từ đầu bài
+function events(a,b,st){const out=[],p=P[st.p],add=(id,x,m,v,d,c)=>{if(x>=a&&x<b&&(st.all||active(id,x,st)))out.push({id,x,m,v:v*S[x/SL|0].v,d,c})};
+ for(let q=Math.max(0,Math.floor(a)-1);q<Math.min(TOT,b);q++){
+  const ch=chordAt(q,st),root=near(ch[0],33);
+  add('red',q,near(ch[0],40),F.red(q)/4*(p.hs||q%4===0?1:.85),1);
+  if(I[st.inst.orange].sus)add('orange',q,root,1,1,1);else add('orange',q+.5,root,-F.orange(q+.5)/3,.5);
+  for(let k=0;k<4;k++){const x=q+.5+k*.1;add('yellow',x,84,Math.abs(F.yellow(x))/3,.1)}
+  if(q%2===0)add('green',q,near(ch[0],53),.8,2);
+  if(F.clap(q)>2.9)add('clap',q,60,F.clap(q)/3,.5);
+  const t=chordTones(ch,p.hs?60:52,8);
+  for(let k=0;k<4;k++){const x=q+k/4;add('blue',x,t[F.blue(x)+4],k?.75:1,.25);if(F.perc(x))add('perc',x,76,k?.8:1,.25)}
+  for(let k=0;k<2;k++){const x=q+k/2,y=F.purple(x);if(x%4&&F.purple(x-.5)===y)continue;let d=.5;while((x+d)%4&&F.purple(x+d)===y)d+=.5;
+   const m=p.base+p.sc[mod(y,5)]+12*Math.floor(y/5);add('purple',x,m,p.hs?.6:.9,d);if(p.hs||S[q/SL|0].o.includes('oct'))add('purple',x,m-12,p.hs?.7:.55,d)}
+  if(q%4===0)for(const m of chordTones(ch,50,4))add('pad',q,m,.5,4);
+ }
+ return out}
+//END
+</script>
+<script>{
+const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,NL=L.filter(l=>l.u);
+const st={p:0,bpm:150,pad:false,solo:null,on:{},inst:{}};
+for(const l of L)st.on[l.id]=true;
+const setP=i=>{st.p=i;st.bpm=P[i].bpm;st.solo=null;st.pad=!P[i].hs;NL.forEach((l,k)=>st.inst[l.id]=P[i].i[k]);for(const x of X12)st.on[x]=!!P[i].hs};setP(0);
+let ctx,bus,wet,mpre,B={},autos=[],voices=new Set(),cache={},playing=false,pos=0,t0=0,x0=0,next=0,timer;
+$('presets').innerHTML=P.map((p,i)=>`<button id="p${i}">${p.n}</button>`).join('');
+const lane=l=>`<div class="lane" id="l-${l.id}" style="--c:${l.c}"><div class="ctl">${l.u?`<select id="i-${l.id}" aria-label="Nhạc cụ cho công thức ${l.y}">${l.u.map(u=>`<option value="${u}">${I[u].n}</option>`).join('')}</select>`:`<b${l.k?'':' style="grid-column:auto"'}>${l.n}</b>`}<button id="m-${l.id}">Bật</button>${l.k?'':`<button id="s-${l.id}">Riêng</button>`}<div class="f">${l.m} <span>→ ${l.y}</span></div></div><canvas aria-hidden="true"></canvas></div>`;
+$('lanes').innerHTML='<h2>Sáu công thức gốc</h2>'+L.filter(l=>!l.x).map(lane).join('')+'<h2>Sáu công thức thêm</h2>'+L.filter(l=>l.x).map(lane).join('');
+$('secs').innerHTML=S.map((s,i)=>`<button id="x${i}">${s.n}<i></i></button>`).join('');
+const icon=()=>{$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 2.5v19L21 12z"/></svg>';$('play').setAttribute('aria-label',playing?'Dừng':'Phát')};
+function ui(){P.forEach((_,i)=>$('p'+i).setAttribute('aria-pressed',i===st.p));
+ for(const l of L){if(l.u)$('i-'+l.id).value=st.inst[l.id];const b=$('m-'+l.id);b.setAttribute('aria-pressed',st.on[l.id]);b.textContent=st.on[l.id]?'Bật':'Tắt';if(!l.k)$('s-'+l.id).setAttribute('aria-pressed',st.solo===l.id)}
+ $('c6').setAttribute('aria-pressed',X12.every(x=>!st.on[x]));$('c12').setAttribute('aria-pressed',L.every(l=>st.on[l.id]));
+ $('tempo').value=st.bpm;$('bpm').textContent=st.bpm;$('pad').checked=st.pad;icon()}
+const shape=k=>{const c=new Float32Array(2049);for(let i=0;i<2049;i++)c[i]=Math.tanh((i/1024-1)*k);return c};
+// mỗi bè một đường tiếng riêng; công thức điều khiển ghi thẳng vào núm của đường đó
+function build(){const G=v=>{const g=ctx.createGain();g.gain.value=v;return g},Fl=(t,f,q)=>{const b=ctx.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;return b},Sh=k=>{const w=ctx.createWaveShaper();w.curve=shape(k);w.oversample='2x';return w};
+ const c=ctx.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.004;c.release.value=.15;
+ mpre=G(.25);bus=G(.8);wet=G(.8);bus.connect(c).connect(mpre).connect(Sh(4)).connect(G(.9)).connect(ctx.destination);
+ const n=ctx.sampleRate*2.2|0,ir=ctx.createBuffer(2,n,ctx.sampleRate);
+ for(let k=0;k<2;k++){const d=ir.getChannelData(k);let z=0;for(let i=0;i<n;i++){const s=i/n;z+=(rnd()-z)*(.7-.5*s);d[i]=z*Math.exp(-5.5*s)}}
+ const v=ctx.createConvolver();v.buffer=ir;wet.connect(v).connect(bus);
+ autos=[];B={};
+ for(const id of[...L.filter(l=>!l.k).map(l=>l.id),'pad']){const b=B[id]={in:G(1),mute:G(1),send:G(0)};let o=b.in;const to=x=>{o.connect(x);o=x};
+  if(id==='rise'){const N=SR*2,nb=ctx.createBuffer(2,N,SR);for(let k=0;k<2;k++){const d=nb.getChannelData(k);for(let i=0;i<N;i++)d[i]=rnd()}
+   const s=ctx.createBufferSource(),f=Fl('bandpass',400,1.4),g=G(0);s.buffer=nb;s.loop=true;s.start();s.connect(b.in);to(f);to(g);
+   autos.push([f.frequency,x=>350*2**(F.rise(x)*1.15)],[g.gain,x=>active('rise',x,st)?F.rise(x)/4*.5:0])}
+  if(id==='purple'){const a=G(.05),z=G(5),d=x=>st.on.drive?F.drive(x):.2;to(a);to(Sh(4));to(z);autos.push([a.gain,x=>d(x)/4],[z.gain,x=>{const y=d(x);return y<1?1/y:.8*y**-.75}])}
+  if(id==='green'){const f=b.lp=Fl('lowpass',2200,6);to(f);autos.push([f.frequency,x=>2300*2**(F.green(x)*.6)])}
+  if(id==='orange')to(b.hp=Fl('highpass',20,.7));
+  if(['green','blue','purple','pad'].includes(id)){to(Fl('highpass',130,.7));const g=G(1);to(g);autos.push([g.gain,x=>st.on.duck?F.duck(x):1])}
+  to(b.mute);const l=L.find(l=>l.id===id);if(ctx.createStereoPanner&&l&&l.pan){const p=ctx.createStereoPanner();p.pan.value=l.pan;to(p)}
+  o.connect(bus);o.connect(b.send);b.send.connect(wet)}}
+function setup(){mpre.gain.value=P[st.p].hs?.42:.25;B.orange.hp.frequency.value=P[st.p].hs?62:20;B.green.lp.Q.value=P[st.p].hs?13:4;
+ for(const id in B)B[id].send.gain.value=id==='rise'?.25:I[instOf(id)].r;mutes()}
+function mutes(){if(!ctx)return;for(const id in B){const on=st.solo?st.solo===id:id==='pad'?st.pad:st.on[id];B[id].mute.gain.setTargetAtTime(on?1:0,ctx.currentTime,.015)}}
+function init(){if(ctx)return;try{navigator.audioSession.type='playback'}catch(e){}ctx=new(window.AudioContext||window.webkitAudioContext)();build()}
+const instOf=id=>id==='pad'?P[st.p].pad:st.inst[id];
+const midi=(N,m)=>N.fix?0:N.sus?Math.round((m+(N.o||0))/3)*3:m+(N.o||0);
+function buf(id,m,w=0){const N=I[id],n=midi(N,m),k=id+n+(w?'b':'')+(N.t?'t'+st.bpm:'');if(!cache[k]){const d=N.f(440*2**((n-69)/12),st.bpm),b=ctx.createBuffer(1,d.length,SR);b.copyToChannel(d,0);cache[k]=b}return cache[k]}
+function note(e,t){const id=instOf(e.id),N=I[id],l=L.find(l=>l.id===e.id),g=ctx.createGain(),v=N.g*e.v*(l?l.lg:.42),d=e.d*60/st.bpm;
+ let end=null;if(e.c){const c=new Float32Array(33);for(let i=0;i<33;i++)c[i]=v*-F.orange(i/32)/3;g.gain.setValueCurveAtTime(c,t,d*.98);end=t+d}
+ else{g.gain.setValueAtTime(v,t);if(N.sus){const e2=t+d*.92;g.gain.setValueAtTime(v,e2);g.gain.setTargetAtTime(0,e2,e.d<1?.03:.06);end=e2+.4}}
+ const w=N.w&&ctx.createStereoPanner?2:1;g.connect(B[e.id].in);
+ for(let k=0;k<w;k++){const s=ctx.createBufferSource();s.buffer=buf(id,e.m,k);if(N.sus)s.playbackRate.value=2**((e.m+(N.o||0)-midi(N,e.m))/12);
+  if(w>1){const p=ctx.createStereoPanner();p.pan.value=k?.85:-.85;s.connect(p).connect(g)}else s.connect(g);
+  s.start(t);if(end)s.stop(end);voices.add(s);s.onended=()=>{voices.delete(s);if(!k)setTimeout(()=>g.disconnect(),60)}}}
+const now=()=>playing?x0+Math.max(0,ctx.currentTime-t0)*st.bpm/60:pos;
+const T=x=>t0+(x-x0)*60/st.bpm;
+function plan(a,b){ // phách tuyệt đối, có thể vượt TOT
+ for(let g=Math.ceil(a*16-E);g<b*16-E;g++)for(const[p,f]of autos)p.linearRampToValueAtTime(f(mod(g/16,TOT)),Math.max(ctx.currentTime,T(g/16)));
+ while(a<b-E){const c=Math.floor(a/TOT+E),u=Math.max(0,a-c*TOT),z=Math.min(TOT,b-c*TOT);for(const e of events(u,z,st))note(e,Math.max(ctx.currentTime,T(c*TOT+e.x)));a=c*TOT+z}}
+function tick(){const lim=now()+(document.hidden?1.6:.25)*st.bpm/60;if(next<now()-1)next=now();if(next<lim){plan(next,lim);next=lim}}
+const still=x=>{for(const[p,f]of autos){p.cancelScheduledValues(0);p.setValueAtTime(f(x),ctx.currentTime)}};
+function hush(){for(const s of voices)try{s.stop()}catch(e){}voices.clear();still(0)}
+let job=0;
+function halt(){job++;pos=mod(now(),TOT);playing=false;clearInterval(timer);hush();ui()}
+const need=()=>{const m=new Map();for(const h of[true,false])for(const e of events(0,TOT,{...st,all:1,on:{...st.on,harm:h}})){const id=instOf(e.id);for(let w=0;w<(I[id].w?2:1);w++)m.set(id+midi(I[id],e.m)+w,[id,e.m,w])}return[...m.values()]};
+async function go(x){const me=++job;try{init();await ctx.resume()}catch(e){$('msg').textContent='Trình duyệt này không phát được âm thanh.';return}
+ clearInterval(timer);playing=false;pos=x;hush();let c=performance.now();const all=need();
+ for(let i=0;i<all.length;i++){buf(...all[i]);if(performance.now()-c>30){$('msg').textContent=`Đang chuẩn bị nhạc cụ… ${i*100/all.length|0}%`;ui();await new Promise(r=>setTimeout(r));if(me!==job)return;c=performance.now()}}
+ $('msg').textContent='';if(me!==job)return;setup();still(x);
+ pos=x;x0=next=x;t0=ctx.currentTime+.08;playing=true;timer=setInterval(tick,50);tick();ui();loop()}
+const save=()=>{};
+const again=()=>{if(playing)go(mod(now(),TOT));else{ui();draw()}save()};
+const flip=()=>{mutes();ui();draw();save()}; // không ngắt nhạc
+$('play').onclick=()=>playing?halt():go(pos);
+P.forEach((_,i)=>$('p'+i).onclick=()=>{const x=playing?Math.ceil(mod(now(),TOT)/4)*4%TOT:pos;setP(i);save();go(x)});
+S.forEach((_,i)=>$('x'+i).onclick=()=>{st.solo=null;go(i*SL)});
+$('c6').onclick=()=>{for(const l of L)st.on[l.id]=!l.x;st.solo=null;flip()};
+$('c12').onclick=()=>{for(const l of L)st.on[l.id]=true;st.solo=null;flip()};
+for(const l of L){if(l.u)$('i-'+l.id).onchange=e=>{st.inst[l.id]=e.target.value;again()};
+ $('m-'+l.id).onclick=()=>{st.on[l.id]=!st.on[l.id];flip()};
+ if(!l.k)$('s-'+l.id).onclick=()=>{st.solo=st.solo===l.id?null:l.id;flip()}}
+$('tempo').oninput=e=>{$('bpm').textContent=e.target.value};
+$('tempo').onchange=e=>{const x=mod(now(),TOT);st.bpm=+e.target.value;save();if(playing)go(x);else ui()};$('pad').onchange=e=>{st.pad=e.target.checked;flip()};
+const cv=L.map(l=>document.querySelector('#l-'+l.id+' canvas')),VB=2,VA=5;
+function draw(){const x=now(),X=mod(x,TOT);
+ L.forEach((l,k)=>{const c=cv[k],W=c.clientWidth,H=c.clientHeight,r=Math.min(2,devicePixelRatio||1);if(!W)return;
+  if(c.width!==(W*r|0)){c.width=W*r|0;c.height=H*r|0}
+  const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+  const px=v=>(v-X+VB)/(VB+VA)*W,py=y=>4+(l.r[1]-y)/(l.r[1]-l.r[0])*(H-8),f=v=>F[l.id](v);
+  g.lineWidth=1;g.strokeStyle='#5a2433';g.beginPath();for(let q=Math.ceil(X-VB);q<X+VA;q++){g.moveTo(px(q),0);g.lineTo(px(q),H)}g.moveTo(0,py(0));g.lineTo(W,py(0));g.stroke();
+  const seg=(a,b,w,al)=>{g.globalAlpha=al;g.lineWidth=w;g.beginPath();const n=(b-a)/(VB+VA)*W*1.5|0;for(let i=0;i<=n;i++){const v=a+(b-a)*i/n;g[i?'lineTo':'moveTo'](px(v),py(f(v)))}g.stroke();g.globalAlpha=1};
+  const on=active(l.id,X,st);g.strokeStyle=l.c;g.lineJoin='round';seg(X,X+VA,1.5,on?.6:.28);seg(X-VB,X,on?3.5:1.5,on?1:.28);
+  g.fillStyle=on?'#fff':l.c;g.beginPath();g.arc(px(X),py(f(X)),on?6:3,0,7);g.fill();
+  $('l-'+l.id).classList.toggle('off',!st.on[l.id]||(st.solo&&!l.k&&st.solo!==l.id))});
+ S.forEach((_,i)=>{const b=$('x'+i),q=X/SL-i;b.setAttribute('aria-current',q>=0&&q<1);b.lastChild.style.width=Math.max(0,Math.min(1,q))*100+'%'})}
+let raf,last=0;function loop(t=0){cancelAnimationFrame(raf);if(!RM||t-last>250||!t){last=t;draw()}if(playing)raf=requestAnimationFrame(loop)}
+const ro=new ResizeObserver(()=>draw());ro.observe($('lanes'));
+const start=d=>{if(d?.v===2){Object.assign(st,d.st);pos=d.pos||0}ui();draw()};
+start();
+}</script>
+</body></html>
